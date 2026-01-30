@@ -1,0 +1,56 @@
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sb
+
+from sklearn.model_selection import train_test_split
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import accuracy_score
+
+df = pd.read_csv('winequality-red.csv')
+df.shape
+df.head
+df.isnull().sum()
+df.describe()
+sb.catplot(x = 'quality', data = df, kind = 'count')
+
+# Volatile Acidity Vs Quality
+plot = plt.figure(figsize = (5,5))
+sb.barplot(x = 'quality', y = 'volatile acidity', data = df)
+
+# Citric Acid Vs Quality
+plot = plt.figure(figsize = (5,5))
+sb.barplot(x = 'quality', y = 'citric acid', data = df)
+
+correlation = df.corr()
+plt.figure(figsize = (10,10))
+sb.heatmap(correlation, cbar = True, square = True, fmt = '.1f', annot = True, annot_kws = {'size':8}, cmap = 'Blues')
+
+X = df.drop('quality', axis = 1)
+print(X)
+
+Y = df['quality'].apply(lambda y_value: 1 if y_value >= 7 else 0)
+print(Y)
+
+X_train, X_test, Y_train, Y_test = train_test_split(X, Y, test_size = 0.2, random_state = 3)
+print(Y.shape, Y_train.shape, Y_test.shape)     
+
+model = RandomForestClassifier()
+model.fit(X_train, Y_train)
+X_test_prediction = model.predict(X_test)
+test_data_accuracy = accuracy_score(X_test_prediction,Y_test)
+print('Accuracy :',test_data_accuracy)
+
+# Building a Predictive System
+
+input_data = (7.3,0.65,0.0,1.2,0.065,15.0,21.0,0.9946,3.39,0.47,10.0)
+input_data_as_numpy_array = np.asarray(input_data)
+input_data_reshaped = input_data_as_numpy_array.reshape(1, -1)
+prediction = model.predict(input_data_reshaped)
+print(prediction)
+
+if(prediction[0] == 1):
+    print('Good Quality Wine')
+else:
+    print('Bad Quality Wine')
+    
